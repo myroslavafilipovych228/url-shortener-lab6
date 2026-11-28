@@ -1,0 +1,264 @@
+openapi: 3.0.3
+info:
+  title: URL Shortener API
+  version: 1.0.0
+  description: REST API сервісу скорочення посилань на Express.js та PostgreSQL.
+servers:
+  - url: http://localhost:8080
+    description: Локальний сервер розробки (Docker)
+
+paths:
+  /api/health:
+    get:
+      summary: Перевірка стану сервісу та з'єднання з БД
+      tags:
+        - System
+      responses:
+        "200":
+          description: Сервіс і база даних працюють
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  database:
+                    type: string
+                    example: up
+        "503":
+          description: База даних недоступна
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/links:
+    post:
+      summary: Створити скорочене посилання
+      tags:
+        - Links
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLinkRequest"
+      responses:
+        "201":
+          description: Посилання успішно створено
+          headers:
+            Location:
+              description: URI створеного ресурсу
+              schema:
+                type: string
+                example: /api/links/abc123
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Link"
+        "400":
+          description: Невалідна адреса, alias або JSON
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Вказаний alias вже зайнятий
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    get:
+      summary: Отримати перелік усіх посилань
+      tags:
+        - Links
+      responses:
+        "200":
+          description: Масив збережених посилань
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Link"
+
+  /api/links/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        description: Унікальний код або alias посилання
+        schema:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{3,32}$"
+          example: docs2026
+
+    get:
+      summary: Отримати одне посилання за кодом
+      tags:
+        - Links
+      responses:
+        "200":
+          description: Дані посилання
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Link"
+        "404":
+          description: Посилання не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    patch:
+      summary: Змінити оригінальну адресу посилання
+      tags:
+        - Links
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLinkRequest"
+      responses:
+        "200":
+          description: Оновлені дані посилання
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Link"
+        "400":
+          description: Невалідна адреса або тіло запиту
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Посилання не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      summary: Видалити посилання
+      tags:
+        - Links
+      responses:
+        "204":
+          description: Посилання видалено (без тіла відповіді)
+        "404":
+          description: Посилання не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /{code}:
+    get:
+      summary: Перехід за скороченим посиланням
+      tags:
+        - Redirect
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: Унікальний код або alias посилання
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]{3,32}$"
+      responses:
+        "302":
+          description: Перенаправлення на originalUrl
+          headers:
+            Location:
+              description: Оригінальна URL-адреса
+              schema:
+                type: string
+                format: uri
+        "404":
+          description: Посилання не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    Link:
+      type: object
+      required:
+        - code
+        - shortUrl
+        - originalUrl
+        - clicks
+        - createdAt
+      properties:
+        code:
+          type: string
+          example: docs2026
+        shortUrl:
+          type: string
+          format: uri
+          example: http://localhost:8080/docs2026
+        originalUrl:
+          type: string
+          format: uri
+          maxLength: 2048
+          example: https://expressjs.com/
+        clicks:
+          type: integer
+          minimum: 0
+          example: 0
+        createdAt:
+          type: string
+          format: date-time
+          example: 2026-11-28T18:30:00.000Z
+
+    CreateLinkRequest:
+      type: object
+      required:
+        - originalUrl
+      properties:
+        originalUrl:
+          type: string
+          format: uri
+          maxLength: 2048
+          example: https://expressjs.com/
+        alias:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{3,32}$"
+          example: express-docs
+
+    UpdateLinkRequest:
+      type: object
+      required:
+        - originalUrl
+      properties:
+        originalUrl:
+          type: string
+          format: uri
+          maxLength: 2048
+          example: https://nodejs.org/
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              example: NOT_FOUND
+            message:
+              type: string
+              example: Link not found
