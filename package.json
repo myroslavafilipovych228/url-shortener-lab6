@@ -2,9 +2,12 @@
   "name": "url-shortener-lab6",
   "version": "1.0.0",
   "description": "Сервіс скорочення посилань на Express.js та PostgreSQL.",
-  "main": "index.js",
+  "type": "module",
+  "private": true,
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
   },
   "repository": {
     "type": "git",
@@ -13,7 +16,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/myroslavafilipovych228/url-shortener-lab6/issues"
   },
