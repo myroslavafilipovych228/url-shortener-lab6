@@ -3,13 +3,19 @@ info:
   title: URL Shortener API
   version: 1.0.0
   description: REST API сервісу скорочення посилань на Express.js та PostgreSQL.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
 servers:
   - url: http://localhost:8080
     description: Локальний сервер розробки (Docker)
 
+security: []
+
 paths:
   /api/health:
     get:
+      operationId: getHealth
       summary: Перевірка стану сервісу та з'єднання з БД
       tags:
         - System
@@ -36,6 +42,7 @@ paths:
 
   /api/links:
     post:
+      operationId: createLink
       summary: Створити скорочене посилання
       tags:
         - Links
@@ -72,6 +79,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
     get:
+      operationId: listLinks
       summary: Отримати перелік усіх посилань
       tags:
         - Links
@@ -97,6 +105,7 @@ paths:
           example: docs2026
 
     get:
+      operationId: getLink
       summary: Отримати одне посилання за кодом
       tags:
         - Links
@@ -115,6 +124,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
     patch:
+      operationId: updateLink
       summary: Змінити оригінальну адресу посилання
       tags:
         - Links
@@ -145,6 +155,7 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
     delete:
+      operationId: deleteLink
       summary: Видалити посилання
       tags:
         - Links
@@ -160,6 +171,7 @@ paths:
 
   /{code}:
     get:
+      operationId: redirectLink
       summary: Перехід за скороченим посиланням
       tags:
         - Redirect
@@ -171,6 +183,7 @@ paths:
           schema:
             type: string
             pattern: "^[A-Za-z0-9_-]{3,32}$"
+            example: docs2026
       responses:
         "302":
           description: Перенаправлення на originalUrl
