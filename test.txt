@@ -1,0 +1,101 @@
+# 11. GET /api/health - 200
+curl -X 'GET' \
+  'http://localhost:8080/api/health' \
+  -H 'accept: */*'
+
+# 12. POST /api/links - 201 (автоматичний код)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"https://example.org/very/long/page"}'
+
+# 13. POST /api/links - 201 (власний alias my-link)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"https://example.org","alias":"my-link"}'
+
+# 14. POST /api/links - 400 INVALID_URL
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"not-a-url"}'
+
+# 15. POST /api/links - 400 INVALID_ALIAS
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"https://example.org","alias":"docs"}'
+
+# 16. POST /api/links - 409 ALIAS_TAKEN
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"https://example.org","alias":"my-link"}'
+
+# 17. GET /api/links - 200
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+# 18. GET /api/links/{code} - 200
+curl -X 'GET' \
+  'http://localhost:8080/api/links/CmWqDw' \
+  -H 'accept: */*'
+
+# 19. GET /api/links/{code} - 404 LINK_NOT_FOUND
+curl -X 'GET' \
+  'http://localhost:8080/api/links/nope123' \
+  -H 'accept: */*'
+
+# 20. PATCH /api/links/{code} - 200
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/CmWqDw' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"https://example.org/new/page"}'
+
+# 21. PATCH /api/links/{code} - 400 INVALID_URL
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/CmWqDw' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"ftp://x"}'
+
+# 22. PATCH /api/links/{code} - 404 LINK_NOT_FOUND
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/nope123' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"https://example.org/valid"}'
+
+# 23. GET /{code} - 302 (виконано в терміналі)
+curl -i http://localhost:8080/my-link
+
+# 24. GET /{code} - 404 LINK_NOT_FOUND (виконано в терміналі)
+curl -i http://localhost:8080/nope123
+
+# 25. GET /api/links/{code} - 200 (перевірка лічильника clicks після переходів)
+curl -X 'GET' \
+  'http://localhost:8080/api/links/my-link' \
+  -H 'accept: */*'
+
+# 26. DELETE /api/links/{code} - 204
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/CmWqDw' \
+  -H 'accept: */*'
+
+# 27. DELETE /api/links/{code} - 404 LINK_NOT_FOUND
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/CmWqDw' \
+  -H 'accept: */*'
+
+# 28. GET /api/health - 503 DATABASE_UNAVAILABLE (після docker compose stop db)
+curl -X 'GET' \
+  'http://localhost:8080/api/health' \
+  -H 'accept: */*'
